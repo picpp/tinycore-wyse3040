@@ -16,7 +16,7 @@ This guide puts 64-bit Tiny Core Linux 17.1 on the Wyse 3040's internal eMMC sto
 - A Linux PC with Docker and internet access, to build the ISO
 - A USB stick with [Ventoy](https://www.ventoy.net/) installed
 - Room for the backup. The Ventoy stick itself can hold it if it has enough free space; a separate USB drive formatted ext4, exFAT or FAT32 works too. See section 5 for how much space to expect.
-- The files `build-tc-iso.sh` and `qvwm-setup.sh`. They are kept in the separate project `tinycore-uefi-installer`; both are also printed in full in Appendices G and H
+- The files `build-tc-iso.sh` and `qvwm-setup.sh`. They are kept in the separate project [tinycore-uefi-installer](https://github.com/picpp/tinycore-uefi-installer); both are also printed in full in Appendices G and H
 - For sound through the headphone jack, section 8: the file `build-sound-modules.sh`, printed in Appendix I, and headphones
 
 The 3040 boots in UEFI mode only. Tiny Core's own installer, `tc-install`, is not used: its description in the 17.x repository lists the methods frugal, USB-HDD and USB-ZIP, depends on `syslinux` and mentions neither UEFI nor GRUB, which points to legacy BIOS boot only. The installer script itself was not read, so this is a conclusion from its description.

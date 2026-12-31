@@ -11,13 +11,13 @@ A guide for putting 64-bit Tiny Core Linux 17.1 on the internal eMMC of a Dell W
 | [Installing_Tiny_Core_Linux_on_a_Dell_Wyse_3040.md](Installing_Tiny_Core_Linux_on_a_Dell_Wyse_3040.md) | The guide. Start here |
 | [build-sound-modules.sh](build-sound-modules.sh) | Builds the kernel modules for the 3040's headphone jack from Tiny Core's kernel source and packs them as an extension |
 
-The installation itself uses a general UEFI installer ISO. Its build script `build-tc-iso.sh` and the desktop setup script `qvwm-setup.sh` are kept in the companion project `tinycore-uefi-installer`, because nothing in them is specific to the 3040.
+The installation itself uses a general UEFI installer ISO. Its build script `build-tc-iso.sh` and the desktop setup script `qvwm-setup.sh` are kept in the companion project [tinycore-uefi-installer](https://github.com/picpp/tinycore-uefi-installer), because nothing in them is specific to the 3040.
 
 The sound modules are for the 3040's chips: the Realtek RT5672 codec on an Intel Cherry Trail board.
 
 ## Quick start
 
-Build the ISO as described in `tinycore-uefi-installer`, copy it to a Ventoy stick and follow the guide from section 2.
+Build the ISO as described in [tinycore-uefi-installer](https://github.com/picpp/tinycore-uefi-installer), copy it to a Ventoy stick and follow the guide from section 2.
 
 For sound, see section 8 of the guide. On a Linux PC with Docker, in a folder with `build-sound-modules.sh`:
 
@@ -40,7 +40,7 @@ The sound modules fit exactly one kernel version, 6.18.35 at the time of writing
 Appendices G, H and I of the guide print three scripts in full, so that the PDF version is complete on its own.
 
 - Appendix I is `build-sound-modules.sh` from this repository. After changing the script, copy it into the appendix again.
-- Appendices G and H are copies of `build-tc-iso.sh` and `qvwm-setup.sh` from `tinycore-uefi-installer`. When those change there, the appendices here must be refreshed by hand, or they fall behind.
+- Appendices G and H are copies of `build-tc-iso.sh` and `qvwm-setup.sh` from [tinycore-uefi-installer](https://github.com/picpp/tinycore-uefi-installer). When those change there, the appendices here must be refreshed by hand, or they fall behind.
 
 ## Not in this repository
 
