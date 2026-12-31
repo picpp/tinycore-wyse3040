@@ -1,0 +1,9 @@
+# Build results
+*.iso
+*.tcz
+*.tcz.dep
+*.tcz.md5.txt
+linux-*-patched.tar.xz
+
+# Generated from the Markdown guide
+*.pdf
