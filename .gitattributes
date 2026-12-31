@@ -1,0 +1,6 @@
+# The scripts run on Linux and inside the ISO. They must keep Unix line
+# endings on every checkout, also on Windows.
+*.sh text eol=lf
+*.md text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
