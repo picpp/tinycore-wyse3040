@@ -820,6 +820,16 @@ After that repair, with one more ISO and the hostname `keybox`:
 | Windows key, then U | Passed. Opens the Shut down dialog |
 | Right-click on the desktop, then F | Passed. The menu shows; F starts the file manager. Before, **Refresh** and **Files** both used F; Refresh now uses R |
 
+Later the same day the extension got hover highlights and a new place for the accent bar. With an ISO built with that extension and the hostname `hoverbox`:
+
+| Test | Result |
+| --- | --- |
+| Installation with "4) qvwm (flat look, light and dark)", no SSH | Passed; the flat light desktop starts |
+| Pointer over the close button | Passed. The button turns red |
+| Pointer over the maximise button | Passed. The button turns grey, and close is no longer red |
+| Accent bar of the active window's taskbar button | Passed. A short bar at the left, under the icon |
+| Pointer over the Start button | Not confirmed. In the light look the change is small and did not show clearly in the picture of the whole screen; on the virtual screen it was visible |
+
 Further checks ran on a virtual screen on the build PC and are listed in the README of qvwm-flat. Not tested: the flat look on a real 3040, and the menu entries **Light** and **Dark** (the switch to those two was done with the command).
 
 ### Updating an installed system, in the emulator
@@ -984,9 +994,11 @@ tc-theme dark
 
 `tc-theme light` switches back and `tc-theme toggle` changes to the other one. `tc-theme classic` brings back the original `qvwm` look with its bitmap text; the menu has it as **Classic**. Open windows stay open, and the choice is kept across restarts. The dark look paints the desktop in a dark colour; the light and the classic look keep the Tiny Core background. Only the parts `qvwm` draws change: the inside of each program keeps its own colours and its own fonts.
 
+In the light and the dark look the buttons react to the pointer. Minimise and maximise get a grey background while the pointer is over them, and close turns red. The Start button and the taskbar buttons of windows that are not active lighten. The active window's taskbar button carries a short coloured bar at the left, under its icon. The colours are the settings `FlatHoverColor`, `ButtonHoverColor` and `FlatAccentColor` in the two theme files.
+
 An extension built before smooth text was added switches only once per login; a second `tc-theme` call does nothing until the next login. The current extension repairs that.
 
-This was tested in the emulator and not on a 3040; see Appendix E. For changing an installation that already runs `qvwm`, see the README of qvwm-flat; those steps are untested.
+This was tested in the emulator and not on a 3040; see Appendix E. To change an installation that already runs `qvwm`, use the installer's update (section 6): it offers the switch to the flat look.
 
 ## Appendix G: The build script
 
