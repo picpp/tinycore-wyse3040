@@ -311,6 +311,29 @@ echo firefox.tcz >> /etc/sysconfig/tcedir/onboot.lst
 - If it finds `firefox-ESR`, the script removes it in favour of its own build.
 - This Firefox has no sound on a system set up as in section 8. The script's description says that PulseAudio is required, because Mozilla's builds come without ALSA support. It also names `Xorg-7.7-3d` for graphics acceleration and a codec library for audio and video streaming. *Not tested.* `firefox-ESR` from the repository is described as needing only the `alsa` extension for sound; that was *not tested* either.
 
+### Windows programs with Wine (optional)
+
+Wine runs programs written for Windows. This needs the desktop from the step above and a network connection for the download of about 100 MB.
+
+```sh
+tce-load -wi wine-latest
+```
+
+That loads Wine now and at every start. A Windows program is then started with `wine` and its name or path:
+
+```sh
+wine notepad
+wine /home/tc/setup.exe
+```
+
+- **The first start is slow.** Wine first sets up its Windows folder `~/.wine`, which took several minutes in the emulator and about 280 MB on the drive. Later starts are quick.
+- **An offer at the first start.** Wine asks whether to download the add-on Mono, which programs written for .NET need. It can be declined; Notepad ran without it. Wine has a second add-on of this kind, Gecko, for programs that show web pages; its offer did not come up in the test.
+- **Two versions exist.** The Tiny Core repository also has `wine.tcz`, version 4.4 from 2019, which runs 64-bit programs only. `wine-latest` is version 9.21 and also runs 32-bit programs, which most Windows software still is. Its maker labels it unstable and the 32-bit support experimental.
+- **Memory.** Having Wine loaded costs next to nothing: with it, 1,716 MB of 1,987 MB were available after a start. What a Windows program needs comes on top.
+- **Window position.** Wine's Notepad opens in the top-left corner and moves a little further down and right each time it is started. A rule for its position in `~/.qvwmrc` had no effect. The window can be dragged like any other.
+
+Tested in the emulator only, and only with the Notepad that comes with Wine, once as a 64-bit and once as a 32-bit program; see Appendix E. Whether a particular Windows program works is a separate question; the Wine project collects user reports at [appdb.winehq.org](https://appdb.winehq.org/).
+
 ### SSH access (optional)
 
 The installer's SSH question does this for you. By hand:
@@ -858,6 +881,24 @@ The whole sequence ran twice from the same old system, with the same result.
 One finding that is not about the update: a line starting with `#` in `~/.qvwmrc` makes `qvwm` ignore the whole file and start with its built-in settings, without the shortcuts and menus. With the line removed the desktop was back. Comments in that file start with `;`.
 
 Not tested: the update on a real 3040; a drive installed by an ISO built before 1 January 2027 (its layout is the same, by its script); an update while SSH is not installed or with `jwm` or `flwm_topside` as desktop; a drive that is nearly full; and a power cut during the update.
+
+### Wine, in the emulator
+
+Tested on 1 January 2027, on a system installed from the ISO with the flat `qvwm` desktop, with 2 GB of memory and a network connection.
+
+| Test | Result |
+| --- | --- |
+| `tce-load -wi wine-latest` | Passed. 99 MB downloaded; no further extension was needed |
+| `wine --version` | `wine-9.21` |
+| `wine notepad`, the 64-bit Notepad | Passed. The window opens inside a `qvwm` frame |
+| The 32-bit Notepad from Wine's `syswow64` folder | Passed. The file's header shows a 32-bit program, and Wine's log names its 32-bit mode |
+| Restart | Passed. `wine` is available again, and Notepad starts |
+| Memory after the restart, Wine loaded, nothing running | 105 MB used, 1,716 MB available, of 1,987 MB |
+| Storage | `~/.wine` 282 MB; 471 MB used on the data partition in total |
+| Window position | Wine asks for the top-left corner itself. A position rule for `notepad.exe` in `~/.qvwmrc` did not move the window to the place named |
+| Maximise button | Missing on Notepad's frame, although the window's hints allow maximising. The cause was not looked into |
+
+Not tested: any Windows program other than Wine's own Notepad, an installer, sound, printing, 3D graphics, the add-ons Mono and Gecko, and Wine on a real 3040.
 
 ### Not covered
 
