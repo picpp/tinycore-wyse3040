@@ -750,6 +750,57 @@ These changes came after the installation on the 3040: the installer's keyboard 
 | Installation with the keyboard kept, SSH only, offset `-5`; first start and reboot | Passed. 3 extensions on the disk, 3 loaded, 6 MB |
 | `tc-backup` on an emulated eMMC | Passed. It offers `mmcblk0`. A unit whose eMMC is numbered `mmcblk1` could not be emulated |
 
+### The flat qvwm look, in the emulator
+
+Tested on 31 December 2026 with an ISO built from the scripts in Appendices G and H and the extension from the project qvwm-flat, in QEMU with UEFI firmware.
+
+| Test | Result |
+| --- | --- |
+| Build with `qvwm-flat.tcz` next to the build script | Passed. The build names the extension and packs it into the ISO |
+| Installer's desktop list | Shows "4) qvwm (flat look, light and dark)" |
+| Installation with that choice, no SSH, hostname `flatbox` | Passed. `onboot.lst` on the disk lists `qvwm-flat.tcz` and not `qvwm.tcz` |
+| First start from the disk | Passed. Desktop in the light look with the Tiny Core background, the three shortcuts and the taskbar |
+| Windows key, then arrow keys to Programs → Terminal | Passed. The terminal opens |
+| `tc-theme dark` in that terminal | Passed. Frames, taskbar and desktop turn dark; the terminal stays open |
+| Restart in the dark look | Passed. The dark look is kept, with the dark desktop colour |
+| `tc-theme light` | Passed. Light look and Tiny Core background are back; the terminal stays open |
+| A first build of the extension, linked for Ubuntu's program loader | Failed: the desktop stayed black and the shell said `qvwm: not found`, because Tiny Core has no `/lib64`. The build script now links for Tiny Core's loader in `/lib` and checks that |
+
+The rows above were tested with the extension as it was before smooth text. The same day the extension got smooth text, and these tests ran with a new ISO and the hostname `fontbox`:
+
+| Test | Result |
+| --- | --- |
+| Build of the ISO with the new extension | Passed. The build also fetches `libXft.tcz` and what it needs |
+| Installation with "4) qvwm (flat look, light and dark)", no SSH | Passed, no error reported |
+| First start from the disk | Passed. Light look; title bars, start menu, taskbar, clock and icon labels in Selawik with smooth edges |
+| The font file's name changed in the setting | `qvwm` falls back to the bitmap fonts and the text looks different. This shows the smooth text is Selawik and not another font |
+| `tc-theme dark`, `tc-theme light`, `tc-theme dark` in one session | Passed. Each switch takes effect; the terminal stays open |
+| Restart in the dark look | Passed. The dark look and the smooth text are kept |
+| Two switches in one session, before the repair | Failed: the second switch did nothing. `qvwm` ignored every restart request after the first one. The patch now repairs that |
+
+On 1 January 2027 `tc-theme` got the choice `classic`. These tests ran with a new ISO, the same extension and the hostname `classicbox`:
+
+| Test | Result |
+| --- | --- |
+| Installation with "4) qvwm (flat look, light and dark)", no SSH | Passed, no error reported |
+| First start from the disk | Passed. Light look with smooth text |
+| **Start → Settings → Appearance → Classic**, chosen with the Windows key and the arrow keys | Passed. The menu shows Light, Dark and Classic; the original `qvwm` look with bitmap text appears and the Tiny Core background stays |
+| `tc-theme light`, then `tc-theme classic`, in a terminal | Passed. Each switch takes effect; the terminal stays open |
+| `tc-theme toggle` in the classic look | Passed. Changes to the dark look |
+| Restart in the classic look | Passed. The classic look is kept |
+| The key S in the start menu | Failed: it opened **Shut down**, because **Settings** and **Shut down** both used S. Shut down now uses U |
+
+After that repair, with one more ISO and the hostname `keybox`:
+
+| Test | Result |
+| --- | --- |
+| Installation with "4) qvwm (flat look, light and dark)", no SSH | Passed, no error reported |
+| Windows key, then S | Passed. Opens **Settings** |
+| Windows key, then U | Passed. Opens the Shut down dialog |
+| Right-click on the desktop, then F | Passed. The menu shows; F starts the file manager. Before, **Refresh** and **Files** both used F; Refresh now uses R |
+
+Further checks ran on a virtual screen on the build PC and are listed in the README of qvwm-flat. Not tested: the flat look on a real 3040, and the menu entries **Light** and **Dark** (the switch to those two was done with the command).
+
 ### Not covered
 
 - **Details of the first installation on the 3040**, made before the installer had questions. It worked, but the ISO build and the individual checks were not recorded.
@@ -871,6 +922,24 @@ awk '{print} /^\[ShortCutKeys\]/{print "Super_L\tNone\tQVWM_POPUP_START_MENU"; p
 
 Known side effects: the labels of the desktop shortcuts keep a small blue box behind their text, and for the first seconds after login the desktop is plain blue before the Tiny Core background appears.
 
+### Flat look instead of the Windows 95 look (optional)
+
+The separate project [qvwm-flat](https://github.com/picpp/qvwm-flat) patches `qvwm` and builds it as the extension `qvwm-flat.tcz`. With it, windows get flat frames with rounded corners and thin line symbols for minimise, maximise and close, and the taskbar, menus and dialogs lose their raised edges. The text of title bars, menus, taskbar and icon labels is drawn with smooth edges in the font Selawik, Microsoft's open font with the letter widths of the Windows font Segoe UI; it comes with the extension. The start menu stays a cascading list.
+
+To get it, put the three files that project builds (`qvwm-flat.tcz`, `qvwm-flat.tcz.dep`, `qvwm-flat.tcz.md5.txt`) next to `build-tc-iso.sh` before building the ISO in section 1. The installer then shows its fourth desktop choice as "qvwm (flat look, light and dark)" and installs that extension in place of Tiny Core's own `qvwm`.
+
+The setup script from Appendix H notices the patched `qvwm` and sets up a light and a dark look. **Start → Settings → Appearance** switches between them, and so does this command in a terminal:
+
+```sh
+tc-theme dark
+```
+
+`tc-theme light` switches back and `tc-theme toggle` changes to the other one. `tc-theme classic` brings back the original `qvwm` look with its bitmap text; the menu has it as **Classic**. Open windows stay open, and the choice is kept across restarts. The dark look paints the desktop in a dark colour; the light and the classic look keep the Tiny Core background. Only the parts `qvwm` draws change: the inside of each program keeps its own colours and its own fonts.
+
+An extension built before smooth text was added switches only once per login; a second `tc-theme` call does nothing until the next login. The current extension repairs that.
+
+This was tested in the emulator and not on a 3040; see Appendix E. For changing an installation that already runs `qvwm`, see the README of qvwm-flat; those steps are untested.
+
 ## Appendix G: The build script
 
 This is the complete `build-tc-iso.sh`. It writes five pieces into the ISO: the installer (`tc-uefi-install`), the backup tool (`tc-backup`), the SSH starter (`tc-live-ssh`), the keyboard helper for the desktop (`tc-xkbconf`) and a login script that runs what was chosen in the boot menu. It also writes the list of keyboard layouts for the installer and packs `qvwm-setup.sh` from Appendix H into the ISO, if that file lies next to it.
@@ -910,6 +979,9 @@ This is the complete `build-tc-iso.sh`. It writes five pieces into the ISO: the 
 #
 # The installer asks for keyboard, SSH, desktop, time zone and hostname before it erases
 # anything. Put qvwm-setup.sh next to this file, or qvwm is not offered.
+# Put qvwm-flat.tcz and qvwm-flat.tcz.dep (from the project qvwm-flat) next to
+# this file as well, and the installer's qvwm choice installs that patched
+# qvwm with its flat light and dark look in place of the Windows 95 look.
 #
 # Tested in the QEMU emulator with UEFI firmware and on a Dell Wyse 3040
 # (live system, backup tool, installation with SSH, qvwm, time zone and
@@ -1018,6 +1090,19 @@ done
 for e in $ONDEMAND; do
   fetch_ext "$e"
 done
+# Optional: the patched qvwm with the flat look, if it lies next to this file.
+# Its dependencies are those of qvwm, which were fetched just above.
+if [ -f "$PWD/qvwm-flat.tcz" ]; then
+  if [ ! -f "$PWD/qvwm-flat.tcz.dep" ]; then
+    echo "qvwm-flat.tcz is here but qvwm-flat.tcz.dep is missing."; exit 1
+  fi
+  echo "   qvwm-flat.tcz (from this folder)"
+  if [ -f "$PWD/qvwm-flat.tcz.md5.txt" ]; then (cd "$PWD" && md5sum -c --quiet qvwm-flat.tcz.md5.txt); fi
+  cp "$PWD/qvwm-flat.tcz" "$PWD/qvwm-flat.tcz.dep" "$OPT/"
+  for d in $(tr -d '\r' < "$PWD/qvwm-flat.tcz.dep" | awk '{print $1}'); do
+    fetch_ext "$d"
+  done
+fi
 
 # Keyboard layouts the installer offers: the same list as the boot menu.
 { echo "us=US English"; echo "$LAYOUTS" | tr ';' '\n' | sed '/^$/d'; } > "$ST/opt/tcinstall/layouts"
@@ -1085,7 +1170,10 @@ ask_options() {
   echo "  1) none, text console only"
   echo "  2) flwm_topside (Tiny Core default)"
   echo "  3) jwm (taskbar and start menu)"
-  if [ -f $SRC/qvwm-setup.sh ]; then echo "  4) qvwm (Windows 95 look)"; fi
+  if [ -f $SRC/qvwm-setup.sh ]; then
+    if [ -f /tmp/builtin/optional/qvwm-flat.tcz ]; then echo "  4) qvwm (flat look, light and dark)"
+    else echo "  4) qvwm (Windows 95 look)"; fi
+  fi
   while :; do
     printf "Choice [1]: "; read A
     case "$A" in
@@ -1175,7 +1263,9 @@ write_options() {
     case $DESK in
       flwm_topside) L="$L wbar" ;;
       jwm) L="$L wbar jwm" ;;
-      qvwm) L="$L qvwm xfe" ;;
+      qvwm)
+        if [ -f /tmp/builtin/optional/qvwm-flat.tcz ]; then L="$L qvwm-flat xfe"
+        else L="$L qvwm xfe"; fi ;;
     esac
   fi
   for e in $L; do
@@ -1724,6 +1814,9 @@ This is the complete `qvwm-setup.sh` that Appendix F uses. Most of its length is
 # Tiny Core background and logo, 24-hour clock, no workspace pager.
 # Writes ~/.qvwmrc, ~/.qvwm/images, ~/.X.d/background, ~/.X.d/volume
 # and the volume helper ~/.local/bin/tc-volume.
+# With the patched qvwm from the extension qvwm-flat it sets up the flat
+# look instead of the Windows 95 look, with a light and a dark theme and
+# the helper ~/.local/bin/tc-theme to switch between them.
 # Run as user tc on the installed system. The desktop restarts with the
 # next login; an existing ~/.qvwmrc is kept as ~/.qvwmrc.old.
 SRC=/usr/local/share/qvwm/system.qvwmrc
@@ -2442,6 +2535,86 @@ VOL_END
 chmod 755 ~/.local/bin/tc-volume
 printf '(sleep 6; "$HOME/.local/bin/tc-volume" restore) > /dev/null 2>&1 &\n' > ~/.X.d/volume
 
+# ---------------------------------------------------------------- flat look
+# The extension qvwm-flat brings a patched qvwm with a flat light and a flat
+# dark theme. If it is installed, use them; "tc-theme light|dark|classic|toggle"
+# switches, also from Start > Settings > Appearance. "classic" is qvwm's own
+# look, from the default theme written above. The choice is kept in ~/.tc-theme.
+FLAT=no
+THEME=default
+if [ -f /usr/local/share/qvwm/flat-light.qvwm-theme ]; then
+  FLAT=yes
+  THEME=current
+  for t in light dark; do
+    { cat /usr/local/share/qvwm/flat-$t.qvwm-theme
+      printf 'DefaultIcon\t\t= "tclogo16.xpm"\n'
+      printf 'DefaultLargeIcon\t= "app32.xpm"\n'
+      printf 'DefaultShortcutIcon\t= "app32.xpm"\n'
+      printf 'DefaultMenuItemIcon\t= "blank16.xpm"\n'
+    } > "$HOME/.qvwm/flat-$t.qvwm-theme"
+  done
+  # Menu entries without an icon of their own get an empty one.
+  {
+    echo '/* XPM */'
+    echo 'static char *blank16[] = {'
+    echo '"16 16 1 1",'
+    echo '". c None",'
+    i=0
+    while [ $i -lt 15 ]; do echo '"................",'; i=$((i + 1)); done
+    echo '"................"};'
+  } > "$IMG/blank16.xpm"
+  T=$(cat ~/.tc-theme 2> /dev/null || true)
+  case "$T" in light|dark|classic) ;; *) T=light ;; esac
+  echo $T > ~/.tc-theme
+  if [ $T = classic ]; then
+    cp "$HOME/.qvwm/default.qvwm-theme" "$HOME/.qvwm/current.qvwm-theme"
+  else
+    cp "$HOME/.qvwm/flat-$T.qvwm-theme" "$HOME/.qvwm/current.qvwm-theme"
+  fi
+  cat > ~/.local/bin/tc-theme << 'THEME_END'
+#!/bin/sh
+# tc-theme light | dark | classic | toggle | background
+D=$HOME/.qvwm
+CUR=$(cat "$HOME/.tc-theme" 2> /dev/null || echo light)
+
+# Paints the desktop for the current mode: the Tiny Core background for
+# light and classic, the dark theme's desktop colour for dark.
+background() {
+  if [ "$CUR" = dark ] && which hsetroot > /dev/null 2>&1; then
+    C=$(sed -n 's/^DesktopColor[^"]*"\(#[0-9A-Fa-f]*\)".*/\1/p' "$D/flat-dark.qvwm-theme" | head -n 1)
+    hsetroot -solid "${C:-#0b3a66}"
+  elif [ -x "$HOME/.setbackground" ]; then
+    "$HOME/.setbackground"
+  fi
+}
+
+case "$1" in
+  light|dark|classic) NEW=$1 ;;
+  # toggle changes between light and dark; from classic it goes to dark.
+  toggle) if [ "$CUR" = dark ]; then NEW=light; else NEW=dark; fi ;;
+  background) background; exit 0 ;;
+  *) echo "usage: tc-theme light|dark|classic|toggle|background"; exit 1 ;;
+esac
+# classic is qvwm's own look: the default theme, without the flat settings.
+if [ $NEW = classic ]; then F=$D/default.qvwm-theme; else F=$D/flat-$NEW.qvwm-theme; fi
+if [ ! -f "$F" ]; then
+  echo "No theme $F. Run qvwm-setup.sh with the extension qvwm-flat loaded."
+  exit 1
+fi
+cp "$F" "$D/current.qvwm-theme"
+echo $NEW > "$HOME/.tc-theme"
+# qvwm reads its settings again on this signal; open windows stay open.
+pkill -HUP -x qvwm
+# qvwm paints the desktop in one colour when it starts; paint the background
+# for the new mode over it a moment later.
+CUR=$NEW
+(sleep 4; background) > /dev/null 2>&1 &
+THEME_END
+  chmod 755 ~/.local/bin/tc-theme
+  # At login the background follows the mode as well.
+  printf '(sleep 4; "$HOME/.local/bin/tc-theme" background) > /dev/null 2>&1 &\n' > ~/.X.d/background
+fi
+
 # The file manager xfe places its own window; start it clear of the shortcuts.
 if [ ! -f ~/.config/xfe/xferc ]; then
   mkdir -p ~/.config/xfe
@@ -2468,6 +2641,12 @@ awk '{gsub(/\\t/, "\t"); print}' > /tmp/qv-startmenu.txt << 'M'
 \t\t"\&Mute on/off"\t""\t"tc-volume mute"
 \t\t"Mi\&xer"\t""\t"tc-volume mixer"
 \t-
+\t"\&Appearance"\t"gear16.xpm"
+\t+
+\t\t"\&Light"\t""\t"tc-theme light"
+\t\t"\&Dark"\t\t""\t"tc-theme dark"
+\t\t"\&Classic"\t""\t"tc-theme classic"
+\t-
 \t"\&Taskbar"\t\t"app16.xpm"
 \t+
 \t\t"\&Bottom"\t""\tQVWM_BOTTOM
@@ -2478,14 +2657,20 @@ awk '{gsub(/\\t/, "\t"); print}' > /tmp/qv-startmenu.txt << 'M'
 -
 "\&Run"\t\t\t"run32.xpm"\t"flrun"
 ""\t\t\t""\t\tQVWM_SEPARATOR
-"\&Shut down"\t\t"power32.xpm"\t"exittc"
+"Sh\&ut down"\t\t"power32.xpm"\t"exittc"
 "E\&xit to prompt"\t"term32.xpm"\tQVWM_EXIT
 
 M
 
+# The Appearance menu only makes sense with the flat themes.
+if [ $FLAT = no ]; then
+  awk '/Appearance/ { n = 6 } n > 0 { n--; next } { print }' /tmp/qv-startmenu.txt > /tmp/qv-startmenu.tmp
+  mv /tmp/qv-startmenu.tmp /tmp/qv-startmenu.txt
+fi
+
 awk '{gsub(/\\t/, "\t"); print}' > /tmp/qv-desktopmenu.txt << 'M'
 [DesktopMenu]
-"Re\&fresh"\t\t""\t\t"xrefresh"
+"\&Refresh"\t\t""\t\t"xrefresh"
 "Re\&start qvwm"\t""\t\tQVWM_RESTART
 ""\t\t\t""\t\tQVWM_SEPARATOR
 "\&Terminal"\t\t"term16.xpm"\t"aterm"
@@ -2539,9 +2724,9 @@ skip { next }
 /^UsePager[ \t]/    { print "UsePager\t\t= False"; next }
 /^PagingSize[ \t]/  { print "PagingSize\t\t= 1x1"; next }
 /^TopLeftPage[ \t]/ { print "TopLeftPage\t\t= +0+0"; next }
-/^include.*debian.qvwm-theme/ { print "include\t\t\t" home "/.qvwm/default.qvwm-theme"; next }
+/^include.*debian.qvwm-theme/ { print "include\t\t\t" home "/.qvwm/" theme ".qvwm-theme"; next }
 { print }
-' img="$IMG" home="$HOME" $SRC > ~/.qvwmrc
+' img="$IMG" home="$HOME" theme="$THEME" $SRC > ~/.qvwmrc
 rm -f /tmp/qv-*.txt
 echo "Written: ~/.qvwmrc and $(ls "$IMG" | wc -l) icons in $IMG"
 ```
