@@ -1,6 +1,6 @@
 # Installing Tiny Core Linux on a Dell Wyse 3040
 
-Prepared by Claude · revised 30 December 2026
+Prepared by Claude · revised 1 January 2027
 
 This guide puts 64-bit Tiny Core Linux 17.1 on the Wyse 3040's internal eMMC storage. You build one ISO file on a Linux PC and start it from a Ventoy stick. The ISO gives you a live system, a backup tool and an installer for UEFI machines. Nothing in the ISO is specific to the 3040, so it can be used on other UEFI PCs as well.
 
