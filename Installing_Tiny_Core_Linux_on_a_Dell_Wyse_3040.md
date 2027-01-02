@@ -334,6 +334,61 @@ wine /home/tc/setup.exe
 
 Tested in the emulator only, and only with the Notepad that comes with Wine, once as a 64-bit and once as a 32-bit program; see Appendix E. Whether a particular Windows program works is a separate question; the Wine project collects user reports at [appdb.winehq.org](https://appdb.winehq.org/).
 
+### Java programs (optional)
+
+Java programs run, but not out of the box: each of the three Java versions tried needed a fix first. A network connection is needed for the downloads.
+
+**A current Java from an archive.** The Tiny Core repository has no current Java. The Linux x64 archives from [Adoptium](https://adoptium.net/) (Temurin) and from [Oracle](https://www.oracle.com/java/technologies/downloads/) both work when unpacked into the home folder, which is kept on the drive. Oracle's JDK comes under Oracle's own licence terms; Temurin is the same Java without them. One of the two is enough:
+
+```sh
+tce-load -wi curl
+mkdir -p ~/java && cd ~/java
+curl -L -o temurin.tgz https://api.adoptium.net/v3/binary/latest/21/ga/linux/x64/jdk/hotspot/normal/eclipse
+tar xzf temurin.tgz && rm -f temurin.tgz
+```
+
+For Oracle's JDK 25 the address is `https://download.oracle.com/java/25/latest/jdk-25_linux-x64_bin.tar.gz`.
+
+Started like this, `java` reports "not found" although the file is there. The archives expect the system's loader in `/lib64`, and Tiny Core keeps it in `/lib`. A link fixes that, and the second line makes it again at every start:
+
+```sh
+sudo ln -s /lib /lib64
+echo 'ln -s /lib /lib64' | sudo tee -a /opt/bootlocal.sh
+```
+
+```sh
+~/java/jdk-21*/bin/java -version
+~/java/jdk-21*/bin/java -jar program.jar
+```
+
+**Java 8 from the repository.** The extension `adoptopenjdk-8-jre` (57 MB, last updated in August 2024) is the only ready-made Java. Programs that need Java 11 or newer do not run with it.
+
+```sh
+tce-load -wi adoptopenjdk-8-jre
+```
+
+On Tiny Core 17 it stops with "cannot enable executable stack as shared object requires", because the system library of this release no longer loads the kind of library this Java brings. A setting for the loader allows it again, either in front of one command or, with the second line, for every login from the next start on:
+
+```sh
+GLIBC_TUNABLES=glibc.rtld.execstack=2 java -jar program.jar
+echo "echo 'export GLIBC_TUNABLES=glibc.rtld.execstack=2' > /etc/profile.d/java8.sh" | sudo tee -a /opt/bootlocal.sh
+```
+
+The second form applies to every program, not only to Java 8, and switches off a protection that is on by default. The same line in `~/.profile` has no effect on the desktop.
+
+**Programs with windows** need one more library, with any of the three:
+
+```sh
+tce-load -wi libXtst libXi libXrender
+```
+
+Without it a Swing program ends with an error naming `libXtst.so.6`. With it, a Swing test window was drawn completely under the flat `qvwm`, with its frame and all three title buttons.
+
+- **Storage.** An unpacked JDK takes about 350 MB (Temurin 21: 346 MB, Oracle 25: 377 MB), so one of them is enough on a small drive.
+- **Memory.** The small test window cost about 30 MB with Java 8, 50 MB with Temurin 21 and 65 MB with Oracle 25, on a machine with 2 GB. Large Java programs need far more.
+
+Tested in the emulator only, with a small test program; see Appendix E.
+
 ### SSH access (optional)
 
 The installer's SSH question does this for you. By hand:
@@ -899,6 +954,27 @@ Tested on 1 January 2027, on a system installed from the ISO with the flat `qvwm
 | Maximise button | Missing on Notepad's frame, although the window's hints allow maximising. The cause was not looked into |
 
 Not tested: any Windows program other than Wine's own Notepad, an installer, sound, printing, 3D graphics, the add-ons Mono and Gecko, and Wine on a real 3040.
+
+### Java, in the emulator
+
+Tested on 2 January 2027, on systems installed from the ISO with the flat `qvwm` desktop, with 2 GB of memory and a network connection. The test program prints the Java version and opens a Swing window with a label, a text field, a button, a check box and a selection list.
+
+| Test | Result |
+| --- | --- |
+| `tce-load -wi adoptopenjdk-8-jre`, then `java -version` | Failed: "cannot enable executable stack as shared object requires: Invalid argument". `java` itself is found at once, without a new login |
+| The same with `GLIBC_TUNABLES=glibc.rtld.execstack=2` in front | Passed. Version 1.8.0_422 |
+| Temurin 21 and Oracle 25 archives, unpacked in `~/java` | Failed at first: "not found", as there is no `/lib64` |
+| The same after `sudo ln -s /lib /lib64` | Passed. Versions 21.0.13.1 and 25.0.5.1 |
+| Compiling the test program with Temurin's `javac --release 8` | Passed |
+| Swing window, all three versions | Failed at first: `libXtst.so.6` missing, and `libXi.so.6` once |
+| The same after `tce-load -wi libXtst libXi libXrender` | Passed with all three. The window is drawn completely, inside a `qvwm` frame with three title buttons |
+| Memory in use with the window open | Temurin 21: 160 MB, Oracle 25: 176 MB, Java 8: 142 MB; 113 MB without it |
+| Storage | Temurin 21: 346 MB, Oracle 25: 377 MB unpacked; the downloads are 208 MB and 217 MB |
+| Restart with `ln -s /lib /lib64` in `/opt/bootlocal.sh` | Passed. The link is there, both archives in `~/java` start |
+| Restart with the loader setting in `~/.profile` | Failed. The setting is not active in a terminal on the desktop, and Java 8 stops as before |
+| Restart with the line in `/opt/bootlocal.sh` that writes `/etc/profile.d/java8.sh` | Passed, once, on a second test system. The setting is active and `java -version` prints 1.8.0_422 |
+
+Not tested: a real Java application, JavaFX, sound, a JRE-only archive, the repository's `java-installer` and `mkjavapkg`, the setting written from `/opt/bootsync.sh`, and Java on a real 3040. `bootlocal.sh` runs while the system is still starting, so on other hardware the login could come before the setting is written; in the one run in the emulator it did not.
 
 ### Not covered
 
